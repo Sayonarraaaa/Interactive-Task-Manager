@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskManager</title>
+    <style>
+        body {
+            font-family: "Century Gothic", sans-serif;
+            background-color: #f5f5f5;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        input, select, button {
+            margin: 5px;
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        .board {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+        }
+
+        .column {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            width: 25%;
+            min-height: 250px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .column h3 {
+            text-align: left;
+            margin-bottom: 10px;
+        }
+
+        .task {
+            background: #f9f9f9;
+            border-radius: 5px;
+            padding: 10px;
+            margin: 8px 0;
+            text-align: left;
+            border-left: 5px solid gray;
+            cursor: grab;
+        }
+
+        .low { border-left-color: rgb(0, 149, 255);}
+        .medium { border-left-color: rgb(249, 69, 183);}
+        .high { border-left-color: rgb(194, 0, 201);}
+
+        .highlight {
+            background-color: #fbcbff;
+            border: 2px dashed #650079;
+        }
+    </style>
+</head>
+<body>
+
+  <h2>Interactive Task Manager</h2>
+
+  <input type="text" id="taskInput" placeholder="New task...">
+  <select id="priority">
+    <option value="low">Low Priority</option>
+    <option value="medium">Medium Priority</option>
+    <option value="high">High Priority</option>
+  </select>
+  <button onclick="addTask()">Add Task</button>
+  <br>
+  <input type="text" id="searchInput" placeholder="Search tasks..." onkeyup="searchTasks()">
+  <button onclick="clearSearch()">Clear</button>
+
+  <div class="board">
+    <div class="column" id="todoCol" ondrop="drop(event)" ondragover="allowDrop(event)">
+      <h3>To Do</h3>
+    </div>
+    <div class="column" id="progressCol" ondrop="drop(event)" ondragover="allowDrop(event)">
+      <h3>In Progress</h3>
+    </div>
+    <div class="column" id="doneCol" ondrop="drop(event)" ondragover="allowDrop(event)">
+      <h3>Done</h3>
+    </div>
+  </div>
+
+  <script>
+    let draggedTask = null;
+
+    function addTask() {
+      var taskText = document.getElementById("taskInput").value;
+      var priority = document.getElementById("priority").value;
+      if (taskText === "") {
+        alert("Pakilagyan muna ng task bhe :)");
+        return;
+      }
+
+      var task = document.createElement("div");
+      task.className = "task " + priority;
+      task.innerText = taskText;
+      task.draggable = true;
+
+      task.addEventListener("dragstart", dragStart);
+      task.addEventListener("dragend", dragEnd);
+
+      document.getElementById("todoCol").appendChild(task);
+      document.getElementById("taskInput").value = "";
+    }
+
+    function dragStart(e) {
+      draggedTask = this;
+      setTimeout(() => this.style.display = "none", 0);
+    }
+
+    function dragEnd(e) {
+      draggedTask.style.display = "block";
+      draggedTask = null;
+    }
+
+    function allowDrop(e) {
+      e.preventDefault();
+      e.currentTarget.classList.add("highlight");
+    }
+
+    function drop(e) {
+      e.preventDefault();
+      if (draggedTask) {
+        e.currentTarget.appendChild(draggedTask);
+      }
+      e.currentTarget.classList.remove("highlight");
+    }
+
+    function searchTasks() {
+      var input = document.getElementById("searchInput").value.toLowerCase();
+      var tasks = document.getElementsByClassName("task");
+
+      for (var i = 0; i < tasks.length; i++) {
+        var txt = tasks[i].innerText.toLowerCase();
+        if (txt.includes(input)) {
+          tasks[i].style.display = "";
+        } else {
+          tasks[i].style.display = "none";
+        }
+      }
+    }
+
+    function clearSearch() {
+      document.getElementById("searchInput").value = "";
+      searchTasks();
+    }
+  </script>
+
+</body>
+</html>
